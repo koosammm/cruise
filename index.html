@@ -363,7 +363,7 @@ async function call(action, params, post){
   }
 }
 const API = {
-  catalog: ()=>call('catalog', SHOWALL?{all:1}:{}),
+  catalog: ()=>call('catalog', SHOWALL?{all:1,key:decodeURIComponent(AKEY)}:{}),
   submit: (nick,phone,lines,email,force)=>call('submit', {nick,phone,lines,email,force:!!force}, true),
   orders: (nick,phone)=>call('orders', {nick,phone}, true),
   cancel: (nick,phone,lid)=>call('cancel', {nick,phone,lid}, true),
@@ -387,7 +387,7 @@ const STL={'已出貨':'已完成出貨','沒買到':'已缺貨','已買到':'�
 const $=s=>document.querySelector(s);const nt=n=>'NT$ '+Number(n).toLocaleString();
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let DATA=null,tab=null,sub='全部',SQ='',myTab=false,cart={},Q={},PICK={},NOTE={},hinted=false,idOK=false;
-const SHOWALL=/[?&]all=1/.test(location.search);
+const SHOWALL=/[?&]all=1/.test(location.search);const AKEY=(location.search.match(/[?&]key=([^&#]+)/)||[])[1]||'';
 const FLOW=['已登記','已買到','已到貨','已開賣貨便','已完成出貨'];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
 function ask(msg,ok,no){return new Promise(res=>{const d=$('#dlg');$('#dlgMsg').textContent=msg;$('#dlgOk').textContent=ok||'確定';$('#dlgNo').textContent=no||'取消';$('#dlgNo').style.display=no===null?'none':'';$('#dlgOk').onclick=()=>{d.classList.remove('on');res(true)};$('#dlgNo').onclick=()=>{d.classList.remove('on');res(false)};d.classList.add('on')})}
@@ -560,7 +560,7 @@ function confirmIdent(){const id=ident();
  let fin=false;const tmo=setTimeout(()=>{if(fin)return;fin=true;const f=ident();API.reg(f.nick,f.phone,f.email).then(claimDone).catch(()=>{});done()},5000);
  API.who(id.phone,id.nick,id.email).then(async r=>{if(fin)return;fin=true;clearTimeout(tmo);r=(r&&typeof r==='object')?r:{};const mask=p=>'***'+String(p).slice(-3);
   if(r.oldNick&&r.oldNick.replace(/\s+/g,'')!==id.nick.replace(/\s+/g,'')){if(await ask('這支手機之前是用「'+r.oldNick+'」下單／填寫。\n建議沿用同一個暱稱，方便管理員對帳。','沿用「'+r.oldNick+'」','改用「'+id.nick+'」'))$('#nick').value=r.oldNick}
-  else if(r.byNick||r.byEmail){const p2=r.byNick||r.byEmail;const what=r.byNick?'暱稱「'+id.nick+'」':'這個 Email';if(await ask(what+'之前是用手機 '+mask(p2)+' 填寫過。\n系統用手機號碼認人，號碼不同會被當成兩個人、訂單分開。\n是同一個人嗎？','是，改用 '+mask(p2),'不是，這是新號碼')){$('#phone').value=p2}}
+  else if(r.byNick||r.byEmail){const p2=r.byNick||r.byEmail;const what=r.byNick?'暱稱「'+id.nick+'」':'這個 Email';if(await ask(what+'之前是用手機 '+mask(p2)+' 填寫過。\n系統用手機號碼認人，號碼不同會被當成兩個人、訂單分開。\n是同一個人嗎？','是，我改填那支號碼','不是，這是新號碼')){b.disabled=false;resetPhoneCf();$('#phone').value='';$('#phone').focus();toast('請改填之前用的手機號碼（末三碼 '+String(p2).slice(-3)+'）');return}}
   const f=ident();API.reg(f.nick,f.phone,f.email).then(claimDone).catch(()=>{});done()}).catch(()=>{if(fin)return;fin=true;clearTimeout(tmo);done()})}
 
 // ===== 我的訂單 =====
